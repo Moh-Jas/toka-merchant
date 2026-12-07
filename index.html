@@ -117,7 +117,7 @@ main{max-width:1000px;margin:0 auto;padding:18px 16px 70px}
     <!-- اللوحة -->
     <section id="dash" class="hidden">
       <div class="status" id="stBox"></div>
-      <div class="nav"><button class="on" data-v="products">المنتجات</button><button data-v="store">معلومات المتجر</button></div>
+      <div class="nav"><button class="on" data-v="products">المنتجات</button><button data-v="tree">الأقسام والكولكشنات</button><button data-v="settings">إعدادات المتجر</button><button data-v="store">معلومات المتجر</button></div>
 
       <div id="vProducts">
         <div class="bar">
@@ -125,10 +125,30 @@ main{max-width:1000px;margin:0 auto;padding:18px 16px 70px}
           <button class="btn p" id="addP">+ منتج جديد</button>
           <button class="btn o" id="impBtn">استيراد CSV</button>
         </div>
+        <div class="bar" style="margin-top:0"><select id="pFilter"></select></div>
         <div class="grid" id="pGrid"></div>
         <div class="empty hidden" id="pEmpty">ما أضفت أي منتج بعد.<br>اضغط "منتج جديد" أو استورد ملف CSV.</div>
         <div style="text-align:center;margin-top:16px"><button class="btn o hidden" id="moreP">تحميل المزيد</button></div>
       </div>
+
+
+      <div id="vTree" class="hidden">
+        <div class="bar"><button class="btn p" id="addSec">+ قسم جديد</button><span class="muted">القسم يحتوي كولكشنات، والكولكشن يحتوي منتجات.</span></div>
+        <div id="treeBox"></div>
+        <div class="empty hidden" id="treeEmpty">ما أضفت أي قسم بعد.<br>مثال: قسم "ملابس رجالية" ← كولكشن "قمصان" ← منتجاتك.</div>
+      </div>
+
+      <div id="vSettings" class="hidden"><div class="card">
+        <label class="sw"><input type="checkbox" id="sOpen" checked> المتجر مفتوح الآن (يستقبل الطلبات)</label>
+        <div class="logo-pick" style="margin-top:14px"><div class="lg" id="sCover" style="width:120px;border-radius:12px">🖼️</div><div><button class="btn o sm" id="sCoverBtn">صورة الغلاف</button><div class="hint">تظهر أعلى صفحة متجرك</div></div></div>
+        <label>شريط إعلان (عرض أو خصم)</label><input id="sAnn" maxlength="150" placeholder="مثال: توصيل مجاني للطلبات فوق 25 ألف">
+        <div class="row2"><div><label>ساعات الدوام</label><input id="sHours" maxlength="60" placeholder="9 صباحاً - 10 مساءً"></div><div><label>وقت التجهيز (دقيقة)</label><input id="sPrep" type="number" min="0" inputmode="numeric"></div></div>
+        <div class="row2"><div><label>أجور التوصيل (د.ع)</label><input id="sFee" type="number" min="0" inputmode="numeric"></div><div><label>أقل مبلغ للطلب (د.ع)</label><input id="sMin" type="number" min="0" inputmode="numeric"></div></div>
+        <label>مناطق التوصيل</label><input id="sArea" maxlength="120" placeholder="المسيب، جرف الصخر...">
+        <div class="row2"><div><label>واتساب</label><input id="sWa" dir="ltr" maxlength="20" placeholder="07701234567"></div><div><label>انستغرام</label><input id="sIg" dir="ltr" maxlength="100" placeholder="رابط أو @اسم_الحساب"></div></div>
+        <label>فيسبوك</label><input id="sFb" dir="ltr" maxlength="150" placeholder="رابط الصفحة">
+        <button class="btn p" style="margin-top:16px" id="sSave">حفظ الإعدادات</button><div class="err" id="sErr"></div>
+      </div></div>
 
       <div id="vStore" class="hidden"><div class="card">
         <div class="logo-pick"><div class="lg" id="stLogo">🏪</div><div><button class="btn o sm" id="stLogoBtn">تغيير الشعار</button></div></div>
@@ -149,11 +169,23 @@ main{max-width:1000px;margin:0 auto;padding:18px 16px 70px}
   <div class="logo-pick" style="margin-top:10px"><div class="lg" id="pmImg">📦</div><div><button class="btn o sm" id="pmImgBtn">اختيار صورة</button><div class="hint">تنضغط تلقائياً</div></div></div>
   <label>اسم المنتج *</label><input id="pmName" maxlength="120">
   <div class="row2"><div><label>السعر (د.ع) *</label><input id="pmPrice" type="number" min="0" inputmode="numeric"></div><div><label>الكمية المتوفرة</label><input id="pmStock" type="number" min="0" inputmode="numeric"></div></div>
-  <label>التصنيف</label><input id="pmCat" maxlength="40" placeholder="مثال: قمصان">
+  <label>الكولكشن</label><select id="pmCol"></select>
+  <label>التصنيف (اختياري)</label><input id="pmCat" maxlength="40" placeholder="مثال: قمصان">
   <label>الوصف</label><textarea id="pmDesc" rows="3" maxlength="500"></textarea>
   <label class="sw"><input type="checkbox" id="pmActive" checked> ظاهر للزبائن</label>
   <div style="display:flex;gap:8px;margin-top:16px"><button class="btn p" style="flex:1" id="pmSave">حفظ</button><button class="btn o" style="flex:1" id="pmCancel">إلغاء</button></div>
   <div class="err" id="pmErr"></div>
+</div></div>
+
+
+<!-- نافذة قسم / كولكشن -->
+<div class="modal hidden" id="nModal"><div class="card">
+  <h3 id="nmTitle">قسم جديد</h3>
+  <div id="nmImgRow" class="logo-pick hidden" style="margin-top:10px"><div class="lg" id="nmImg">🗂️</div><div><button class="btn o sm" id="nmImgBtn">صورة الكولكشن</button></div></div>
+  <label>الاسم *</label><input id="nmName" maxlength="60">
+  <label class="sw"><input type="checkbox" id="nmActive" checked> ظاهر للزبائن</label>
+  <div style="display:flex;gap:8px;margin-top:16px"><button class="btn p" style="flex:1" id="nmSave">حفظ</button><button class="btn o" style="flex:1" id="nmCancel">إلغاء</button></div>
+  <div class="err" id="nmErr"></div>
 </div></div>
 
 <!-- نافذة الاستيراد -->
@@ -218,7 +250,7 @@ async function boot(){
   if(!ss.exists()){
     $("obOwner").value=U.displayName||"";$("obPhone").value=(U.phoneNumber||"").replace("+964","0");
     show("dash",false);show("onboard");return}
-  store=ss.data();show("onboard",false);show("dash");renderStore();loadProducts(true);
+  store=ss.data();show("onboard",false);show("dash");renderStore();renderSettings();loadTree().then(()=>loadProducts(true));
 }
 
 // ---- صور ----
@@ -255,9 +287,92 @@ function renderStore(){
   $("stName").value=store.name;$("stOwner").value=store.ownerName||"";$("stPhone").value=store.phone||"";$("stCity").value=store.city||"";$("stCat").value=store.category;$("stDesc").value=store.description||"";
   $("stLogo").innerHTML=store.logoUrl?`<img src="${store.logoUrl}" alt="">`:"🏪";
 }
-document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("on",x===b));show("vProducts",b.dataset.v==="products");show("vStore",b.dataset.v==="store")});
+const VW={products:"vProducts",tree:"vTree",settings:"vSettings",store:"vStore"};
+document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("on",x===b));for(const k in VW)show(VW[k],k===b.dataset.v)});
 $("stLogoBtn").onclick=()=>pick(async b=>{try{const url=await upload(b,"logo.jpg");await updateDoc(doc(db,"stores",U.uid),{logoUrl:url,updatedAt:serverTimestamp()});store.logoUrl=url;renderStore();toast("تم تحديث الشعار")}catch(e){$("stErr").textContent=msg(e)}});
 $("stSave").onclick=async()=>{try{const d={name:$("stName").value.trim(),ownerName:$("stOwner").value.trim(),phone:$("stPhone").value.trim(),city:$("stCity").value.trim(),category:$("stCat").value,description:$("stDesc").value.trim(),updatedAt:serverTimestamp()};if(!d.name){$("stErr").textContent="اسم المتجر مطلوب";return}await updateDoc(doc(db,"stores",U.uid),d);Object.assign(store,d);renderStore();$("stErr").textContent="";toast("تم الحفظ")}catch(e){$("stErr").textContent=msg(e)}};
+
+
+// ---- الأقسام والكولكشنات ----
+let SEC=[],COL=[],nm=null;
+const SC=()=>collection(db,"stores",U.uid,"sections"),CC=()=>collection(db,"stores",U.uid,"collections");
+function fillColSel(el,val,withAll){
+  const secName=id=>(SEC.find(x=>x.id===id)||{}).name||"";
+  let h=withAll?'<option value="">كل المنتجات</option><option value="_none">بدون كولكشن</option>':'<option value="">بدون كولكشن</option>';
+  SEC.forEach(sc=>{const cs=COL.filter(c=>c.sectionId===sc.id);if(cs.length)h+=`<optgroup label="${esc(sc.name)}">`+cs.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join("")+"</optgroup>"});
+  el.innerHTML=h;el.value=val||"";
+}
+const esc=t=>String(t==null?"":t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+async function loadTree(){
+  const [a,b]=await Promise.all([getDocs(query(SC(),orderBy("order"),limit(200))),getDocs(query(CC(),orderBy("order"),limit(500)))]);
+  SEC=a.docs.map(d=>({id:d.id,...d.data()}));COL=b.docs.map(d=>({id:d.id,...d.data()}));renderTree();
+}
+function renderTree(){
+  show("treeEmpty",!SEC.length);
+  $("treeBox").innerHTML=SEC.map((sc,i)=>{
+    const cs=COL.filter(c=>c.sectionId===sc.id);
+    return `<div class="card" style="margin-bottom:12px"><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><b style="flex:1;font-size:17px">${esc(sc.name)}${sc.active===false?' <span class="hint">(مخفي)</span>':""}</b>
+      <button class="btn o sm" data-a="up" data-t="s" data-i="${sc.id}" ${i===0?"disabled":""}>↑</button><button class="btn o sm" data-a="dn" data-t="s" data-i="${sc.id}" ${i===SEC.length-1?"disabled":""}>↓</button>
+      <button class="btn o sm" data-a="ed" data-t="s" data-i="${sc.id}">تعديل</button><button class="btn d sm" data-a="del" data-t="s" data-i="${sc.id}">حذف</button></div>
+      <div style="margin-top:10px">${cs.map((c,j)=>`<div style="display:flex;gap:6px;align-items:center;padding:8px 0;border-top:1px solid #e5ece9"><div class="lg" style="width:40px;height:40px;font-size:18px">${c.imageUrl?`<img src="${esc(c.imageUrl)}" alt="">`:"🗂️"}</div><span style="flex:1">${esc(c.name)}${c.active===false?' <span class="hint">(مخفي)</span>':""}</span>
+        <button class="btn o sm" data-a="up" data-t="c" data-i="${c.id}" ${j===0?"disabled":""}>↑</button><button class="btn o sm" data-a="dn" data-t="c" data-i="${c.id}" ${j===cs.length-1?"disabled":""}>↓</button>
+        <button class="btn o sm" data-a="ed" data-t="c" data-i="${c.id}">تعديل</button><button class="btn d sm" data-a="del" data-t="c" data-i="${c.id}">حذف</button></div>`).join("")}</div>
+      <button class="btn o sm" style="margin-top:8px" data-a="addc" data-i="${sc.id}">+ كولكشن في هذا القسم</button></div>`}).join("");
+  fillColSel($("pFilter"),$("pFilter").value,true);
+}
+function openN(type,item,sectionId){
+  nm={type,item,sectionId,img:null};
+  $("nmTitle").textContent=(item?"تعديل ":"")+(type==="s"?"قسم":"كولكشن");
+  $("nmName").value=item?.name||"";$("nmActive").checked=item?item.active!==false:true;$("nmErr").textContent="";
+  show("nmImgRow",type==="c");$("nmImg").innerHTML=item?.imageUrl?`<img src="${esc(item.imageUrl)}" alt="">`:"🗂️";show("nModal");
+}
+$("addSec").onclick=()=>openN("s");$("nmCancel").onclick=()=>show("nModal",false);
+$("nmImgBtn").onclick=()=>pick(b=>{nm.img=b;setImg($("nmImg"),b)});
+$("nmSave").onclick=async()=>{
+  const name=$("nmName").value.trim();if(!name){$("nmErr").textContent="اكتب الاسم";return}
+  $("nmSave").disabled=true;
+  try{
+    const isS=nm.type==="s",col=isS?SC():CC(),list=isS?SEC:COL.filter(c=>c.sectionId===(nm.item?nm.item.sectionId:nm.sectionId));
+    const id=nm.item?.id||doc(col).id;
+    const d={name,active:$("nmActive").checked,updatedAt:serverTimestamp()};
+    if(!isS){d.sectionId=nm.item?nm.item.sectionId:nm.sectionId;let u=nm.item?.imageUrl||"";if(nm.img)u=await upload(nm.img,`c_${id}.jpg`);d.imageUrl=u}
+    const path=doc(db,"stores",U.uid,isS?"sections":"collections",id);
+    if(nm.item)await updateDoc(path,d);else await setDoc(path,{...d,order:list.length?Math.max(...list.map(x=>x.order||0))+1:1,createdAt:serverTimestamp()});
+    show("nModal",false);toast("تم الحفظ");await loadTree();
+  }catch(e){$("nmErr").textContent=msg(e)}finally{$("nmSave").disabled=false}
+};
+$("treeBox").onclick=async e=>{
+  const b=e.target.closest("button");if(!b||b.disabled)return;const a=b.dataset.a,t=b.dataset.t,i=b.dataset.i;
+  try{
+    if(a==="addc")return openN("c",null,i);
+    const isS=t==="s",arr=isS?SEC:COL,item=arr.find(x=>x.id===i);
+    if(a==="ed")return openN(t,item);
+    if(a==="del"){
+      if(isS&&COL.some(c=>c.sectionId===i)){toast("احذف كولكشنات هذا القسم أولاً");return}
+      if(!confirm("حذف "+item.name+"؟"+(isS?"":" المنتجات تبقى وتصير بدون كولكشن."))) return;
+      await deleteDoc(doc(db,"stores",U.uid,isS?"sections":"collections",i));await loadTree();return}
+    if(a==="up"||a==="dn"){
+      const sib=isS?SEC:COL.filter(c=>c.sectionId===item.sectionId),k=sib.findIndex(x=>x.id===i),o=sib[k+(a==="up"?-1:1)];if(!o)return;
+      const bt=writeBatch(db),base=isS?"sections":"collections";
+      bt.update(doc(db,"stores",U.uid,base,item.id),{order:o.order,updatedAt:serverTimestamp()});
+      bt.update(doc(db,"stores",U.uid,base,o.id),{order:item.order,updatedAt:serverTimestamp()});await bt.commit();await loadTree()}
+  }catch(x){toast(msg(x))}
+};
+
+// ---- إعدادات المتجر ----
+function renderSettings(){
+  $("sOpen").checked=store.isOpen!==false;$("sAnn").value=store.announcement||"";$("sHours").value=store.hours||"";$("sPrep").value=store.prepTime??"";
+  $("sFee").value=store.deliveryFee??"";$("sMin").value=store.minOrder??"";$("sArea").value=store.deliveryArea||"";$("sWa").value=store.whatsapp||"";$("sIg").value=store.instagram||"";$("sFb").value=store.facebook||"";
+  $("sCover").innerHTML=store.coverUrl?`<img src="${esc(store.coverUrl)}" alt="">`:"🖼️";
+}
+$("sCoverBtn").onclick=()=>pick(async b=>{try{const url=await upload(b,"cover.jpg");await updateDoc(doc(db,"stores",U.uid),{coverUrl:url,updatedAt:serverTimestamp()});store.coverUrl=url;renderSettings();toast("تم تحديث الغلاف")}catch(e){$("sErr").textContent=msg(e)}});
+const num=id=>$(id).value===""?0:Math.max(0,Math.round(Number($(id).value)));
+$("sSave").onclick=async()=>{
+  try{
+    const d={isOpen:$("sOpen").checked,announcement:$("sAnn").value.trim(),hours:$("sHours").value.trim(),prepTime:num("sPrep"),deliveryFee:num("sFee"),minOrder:num("sMin"),deliveryArea:$("sArea").value.trim(),whatsapp:$("sWa").value.trim(),instagram:$("sIg").value.trim(),facebook:$("sFb").value.trim(),updatedAt:serverTimestamp()};
+    await updateDoc(doc(db,"stores",U.uid),d);Object.assign(store,d);$("sErr").textContent="";toast("تم حفظ الإعدادات");
+  }catch(e){$("sErr").textContent=msg(e)}
+};
 
 // ---- المنتجات ----
 let P=[],last=null,more=false,editing=null,pImg=null;
@@ -270,12 +385,13 @@ async function loadProducts(reset){
 }
 function renderP(){
   const t=$("q").value.trim().toLowerCase();
-  const L=P.filter(p=>!t||(p.name+" "+(p.category||"")).toLowerCase().includes(t));
+  const f=$("pFilter").value;
+  const L=P.filter(p=>(!t||(p.name+" "+(p.category||"")).toLowerCase().includes(t))&&(!f||(f==="_none"?!COL.find(c=>c.id===p.collectionId):p.collectionId===f)));
   show("pEmpty",!L.length);show("moreP",more);
-  $("pGrid").innerHTML=L.map(p=>`<div class="pc"><div class="im">${p.imageUrl?`<img loading="lazy" src="${p.imageUrl}" alt="">`:"📦"}${p.active===false?'<span class="off">مخفي</span>':""}</div><div class="bd"><div class="nm"></div><div class="pr">${iqd(p.price)}</div><div class="hint">${p.category||""}${p.stock!=null?` · الكمية ${p.stock}`:""}</div></div><div class="ac"><button class="btn o sm" data-e="${p.id}">تعديل</button><button class="btn d sm" data-d="${p.id}">حذف</button></div></div>`).join("");
+  $("pGrid").innerHTML=L.map(p=>`<div class="pc"><div class="im">${p.imageUrl?`<img loading="lazy" src="${p.imageUrl}" alt="">`:"📦"}${p.active===false?'<span class="off">مخفي</span>':""}</div><div class="bd"><div class="nm"></div><div class="pr">${iqd(p.price)}</div><div class="hint">${(COL.find(c=>c.id===p.collectionId)||{}).name||p.category||""}${p.stock!=null?` · الكمية ${p.stock}`:""}</div></div><div class="ac"><button class="btn o sm" data-e="${p.id}">تعديل</button><button class="btn d sm" data-d="${p.id}">حذف</button></div></div>`).join("");
   [...$("pGrid").querySelectorAll(".nm")].forEach((el,i)=>el.textContent=L[i].name);
 }
-$("q").oninput=renderP;$("moreP").onclick=()=>loadProducts(false);
+$("q").oninput=renderP;$("pFilter").onchange=renderP;$("moreP").onclick=()=>loadProducts(false);
 $("pGrid").onclick=async e=>{
   const ed=e.target.dataset.e,dl=e.target.dataset.d;
   if(ed)openP(P.find(p=>p.id===ed));
@@ -283,7 +399,7 @@ $("pGrid").onclick=async e=>{
 };
 function openP(p){
   editing=p||null;pImg=null;$("pmTitle").textContent=p?"تعديل منتج":"منتج جديد";
-  $("pmName").value=p?.name||"";$("pmPrice").value=p?.price??"";$("pmStock").value=p?.stock??"";$("pmCat").value=p?.category||"";$("pmDesc").value=p?.description||"";$("pmActive").checked=p?p.active!==false:true;
+  $("pmName").value=p?.name||"";$("pmPrice").value=p?.price??"";$("pmStock").value=p?.stock??"";$("pmCat").value=p?.category||"";$("pmDesc").value=p?.description||"";$("pmActive").checked=p?p.active!==false:true;fillColSel($("pmCol"),p?.collectionId||"",false);
   $("pmImg").innerHTML=p?.imageUrl?`<img src="${p.imageUrl}" alt="">`:"📦";$("pmErr").textContent="";show("pModal");
 }
 $("addP").onclick=()=>openP(null);$("pmCancel").onclick=()=>show("pModal",false);
@@ -296,7 +412,8 @@ $("pmSave").onclick=async()=>{
     const id=editing?.id||doc(PC()).id;
     let imageUrl=editing?.imageUrl||"";if(pImg)imageUrl=await upload(pImg,`p_${id}.jpg`);
     const stock=$("pmStock").value===""?null:Math.max(0,Math.round(Number($("pmStock").value)));
-    const d={name,price,imageUrl,category:$("pmCat").value.trim(),description:$("pmDesc").value.trim(),active:$("pmActive").checked,updatedAt:serverTimestamp()};
+    const cid=$("pmCol").value,cl=COL.find(c=>c.id===cid);
+    const d={name,price,imageUrl,collectionId:cl?cl.id:"",sectionId:cl?cl.sectionId:"",category:$("pmCat").value.trim(),description:$("pmDesc").value.trim(),active:$("pmActive").checked,updatedAt:serverTimestamp()};
     if(stock!==null)d.stock=stock;
     if(editing)await updateDoc(doc(db,"stores",U.uid,"products",id),d);else await setDoc(doc(db,"stores",U.uid,"products",id),{...d,createdAt:serverTimestamp()});
     show("pModal",false);toast("تم الحفظ");await loadProducts(true);
